@@ -609,9 +609,11 @@ export class StatusLineComponent implements Component {
 		// status-line matches the footer / /context / actual billed tokens.
 		// getContextUsage() = calculatePromptTokens(lastUsage) (input+cacheRead+
 		// cacheWrite) + trailing unsent delta. Fall back to the chars/4 heuristic
-		// only when provider usage is unavailable (e.g. right after compaction,
-		// tokens === null).
-		const usage = this.session.getContextUsage();
+		// when provider usage is unavailable (right after compaction, tokens ===
+		// null) or when the session has no getContextUsage (minimal test fixtures
+		// / partial session stubs) — this method runs before segment selection.
+		const usage =
+			typeof this.session.getContextUsage === "function" ? this.session.getContextUsage() : undefined;
 		const breakdown = this.getCachedContextBreakdown();
 		const contextWindow = usage?.contextWindow || breakdown.contextWindow || state.model?.contextWindow || 0;
 		const contextTokens = usage?.tokens != null ? usage.tokens : breakdown.usedTokens;
